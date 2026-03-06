@@ -20,6 +20,9 @@
 		A10011 /* ThumbnailService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10011; };
 		A10012 /* Constants.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10012; };
 		A10013 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B10013; };
+		A10014 /* NSScreen+Primary.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10016; };
+		A10015 /* ShelfPanelLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10017; };
+		A10016 /* ShelfPanelHandleViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10018; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -38,6 +41,9 @@
 		B10013 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		B10014 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		B10015 /* Yokoki.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Yokoki.entitlements; sourceTree = "<group>"; };
+		B10016 /* NSScreen+Primary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "NSScreen+Primary.swift"; sourceTree = "<group>"; };
+		B10017 /* ShelfPanelLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShelfPanelLayout.swift; sourceTree = "<group>"; };
+		B10018 /* ShelfPanelHandleViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShelfPanelHandleViews.swift; sourceTree = "<group>"; };
 		P10001 /* Yokoki.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Yokoki.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -81,6 +87,7 @@
 				B10001 /* YokokiApp.swift */,
 				B10002 /* AppDelegate.swift */,
 				B10003 /* MenuBarController.swift */,
+				B10016 /* NSScreen+Primary.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -90,6 +97,7 @@
 			children = (
 				B10004 /* ShelfItem.swift */,
 				B10005 /* ShelfStore.swift */,
+				B10017 /* ShelfPanelLayout.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -101,6 +109,7 @@
 				B10007 /* ShelfView.swift */,
 				B10008 /* ShelfItemView.swift */,
 				B10009 /* ShelfDropZone.swift */,
+				B10018 /* ShelfPanelHandleViews.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -211,6 +220,9 @@
 				A10010 /* DragMonitor.swift in Sources */,
 				A10011 /* ThumbnailService.swift in Sources */,
 				A10012 /* Constants.swift in Sources */,
+				A10014 /* NSScreen+Primary.swift in Sources */,
+				A10015 /* ShelfPanelLayout.swift in Sources */,
+				A10016 /* ShelfPanelHandleViews.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

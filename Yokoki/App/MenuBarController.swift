@@ -9,10 +9,11 @@ final class MenuBarController {
         self.onShowShelf = onShowShelf
         self.onQuit = onQuit
 
-        statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+        statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
 
         if let button = statusItem.button {
-            button.image = NSImage(systemSymbolName: "tray.and.arrow.down", accessibilityDescription: "Yokoki")
+            button.title = "Yokoki"
+            button.toolTip = "Yokoki"
         }
 
         statusItem.menu = buildMenu()
