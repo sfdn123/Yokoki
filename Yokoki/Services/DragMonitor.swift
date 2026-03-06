@@ -2,12 +2,21 @@ import AppKit
 
 final class DragMonitor {
     private var dragMonitor: Any?
+    private var mouseUpMonitor: Any?
     private var keyMonitor: Any?
-    private let onEdgeDrag: () -> Void
-    private var edgeDebounceTimer: Timer?
+    private let onDragStart: () -> Void
+    private let onDragEnd: () -> Void
+    private let onShowShortcut: () -> Void
+    private var hasTriggeredInCurrentDrag = false
 
-    init(onEdgeDrag: @escaping () -> Void) {
-        self.onEdgeDrag = onEdgeDrag
+    init(
+        onDragStart: @escaping () -> Void,
+        onDragEnd: @escaping () -> Void,
+        onShowShortcut: @escaping () -> Void
+    ) {
+        self.onDragStart = onDragStart
+        self.onDragEnd = onDragEnd
+        self.onShowShortcut = onShowShortcut
     }
 
     func start() {
@@ -19,6 +28,11 @@ final class DragMonitor {
         }
         print("[Yokoki] Global drag monitor registered: \(dragMonitor != nil)")
 
+        mouseUpMonitor = NSEvent.addGlobalMonitorForEvents(matching: .leftMouseUp) { [weak self] _ in
+            self?.handleDragEnded()
+        }
+        print("[Yokoki] Global mouse up monitor registered: \(mouseUpMonitor != nil)")
+
         keyMonitor = NSEvent.addGlobalMonitorForEvents(matching: .keyDown) { [weak self] event in
             self?.handleKeyDown(event)
         }
@@ -27,38 +41,34 @@ final class DragMonitor {
 
     func stop() {
         if let monitor = dragMonitor { NSEvent.removeMonitor(monitor) }
+        if let monitor = mouseUpMonitor { NSEvent.removeMonitor(monitor) }
         if let monitor = keyMonitor { NSEvent.removeMonitor(monitor) }
         dragMonitor = nil
+        mouseUpMonitor = nil
         keyMonitor = nil
+        resetCurrentDrag()
     }
 
     private func handleDrag(event: NSEvent) {
-        guard let screen = NSScreen.main else { return }
-        let mouseLocation = NSEvent.mouseLocation
-        let screenRight = screen.frame.maxX
+        guard event.type == .leftMouseDragged else { return }
+        guard !hasTriggeredInCurrentDrag else { return }
 
-        let distanceFromRight = screenRight - mouseLocation.x
-        guard distanceFromRight <= Constants.edgeTriggerZone else { return }
-        scheduleEdgeTrigger(distanceFromRight: distanceFromRight)
+        hasTriggeredInCurrentDrag = true
+        print("[Yokoki] Drag started globally")
+        notifyOnMain { [weak self] in self?.onDragStart() }
+    }
+
+    private func handleDragEnded() {
+        guard hasTriggeredInCurrentDrag else { return }
+        resetCurrentDrag()
+        print("[Yokoki] Drag ended globally")
+        notifyOnMain { [weak self] in self?.onDragEnd() }
     }
 
     private func handleKeyDown(_ event: NSEvent) {
         guard event.charactersIgnoringModifiers?.lowercased() == "a" else { return }
         print("[Yokoki] A key detected globally")
-        DispatchQueue.main.async { [weak self] in
-            self?.onEdgeDrag()
-        }
-    }
-
-    private func scheduleEdgeTrigger(distanceFromRight: CGFloat) {
-        edgeDebounceTimer?.invalidate()
-        edgeDebounceTimer = Timer.scheduledTimer(
-            withTimeInterval: Constants.edgeTriggerDebounceDelay,
-            repeats: false
-        ) { [weak self] _ in
-            print("[Yokoki] Edge drag triggered (distance=\(distanceFromRight))")
-            self?.onEdgeDrag()
-        }
+        notifyOnMain { [weak self] in self?.onShowShortcut() }
     }
 
     @discardableResult
@@ -72,8 +82,15 @@ final class DragMonitor {
         return trusted
     }
 
+    private func resetCurrentDrag() {
+        hasTriggeredInCurrentDrag = false
+    }
+
+    private func notifyOnMain(_ action: @escaping () -> Void) {
+        DispatchQueue.main.async(execute: action)
+    }
+
     deinit {
-        edgeDebounceTimer?.invalidate()
         stop()
     }
 }

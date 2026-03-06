@@ -21,8 +21,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         )
 
         dragMonitor = DragMonitor(
-            onEdgeDrag: { [weak self] in
-                print("[Yokoki] Edge drag / A key detected -> showShelf")
+            onDragStart: { [weak self] in
+                print("[Yokoki] Drag detected -> keep shelf open")
+                self?.shelfPanelController?.setExternalDragActive(true)
+                self?.showShelf()
+            },
+            onDragEnd: { [weak self] in
+                print("[Yokoki] Drag ended -> restore shelf auto-hide")
+                self?.shelfPanelController?.setExternalDragActive(false)
+            },
+            onShowShortcut: { [weak self] in
+                print("[Yokoki] A key detected -> showShelf")
                 self?.showShelf()
             }
         )

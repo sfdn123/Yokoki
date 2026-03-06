@@ -5,26 +5,36 @@ final class ShelfStore: ObservableObject {
     @Published var items: [ShelfItem] = []
 
     private let thumbnailService = ThumbnailService()
+    private var knownURLs = Set<URL>()
 
     func add(urls: [URL]) {
         for url in urls {
-            guard !containsItem(for: url) else { continue }
-            let item = makeItem(url: url)
-            items.append(item)
+            let normalizedURL = normalizedFileURL(for: url)
+            guard !knownURLs.contains(normalizedURL) else { continue }
+            let item = makeItem(url: normalizedURL)
+            append(item)
             requestThumbnailUpdate(for: item)
         }
     }
 
     func remove(item: ShelfItem) {
-        items.removeAll { $0.id == item.id }
+        guard let index = items.firstIndex(where: { $0.id == item.id }) else { return }
+        knownURLs.remove(items[index].url)
+        items.remove(at: index)
     }
 
     func removeAll() {
         items.removeAll()
+        knownURLs.removeAll()
     }
 
-    private func containsItem(for url: URL) -> Bool {
-        items.contains { $0.url == url }
+    private func normalizedFileURL(for url: URL) -> URL {
+        url.standardizedFileURL.resolvingSymlinksInPath()
+    }
+
+    private func append(_ item: ShelfItem) {
+        knownURLs.insert(item.url)
+        items.append(item)
     }
 
     private func makeItem(url: URL) -> ShelfItem {
