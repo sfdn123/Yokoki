@@ -4,6 +4,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let appSettings = AppSettings()
     private var menuBarController: MenuBarController?
     private(set) var shelfPanelController: ShelfPanelController?
+    private var settingsWindowController: SettingsWindowController?
     private var dragMonitor: DragMonitor?
     let shelfStore = ShelfStore()
 
@@ -12,6 +13,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         shelfPanelController = ShelfPanelController(store: shelfStore, settings: appSettings)
         print("[Yokoki] Panel created: \(shelfPanelController != nil)")
+        settingsWindowController = SettingsWindowController(settings: appSettings)
 
         menuBarController = MenuBarController(
             settings: appSettings,
@@ -69,7 +71,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func openSettings() {
-        NSApp.activate(ignoringOtherApps: true)
-        NSApp.sendAction(Selector(("showSettingsWindow:")), to: nil, from: nil)
+        settingsWindowController?.show()
     }
 }
