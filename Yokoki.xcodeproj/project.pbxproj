@@ -26,6 +26,7 @@
 		A10017 /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10019; };
 		A10018 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10020; };
 		A10019 /* SettingsWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10021; };
+		A10020 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10022; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -50,6 +51,7 @@
 		B10019 /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
 		B10020 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		B10021 /* SettingsWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsWindowController.swift; sourceTree = "<group>"; };
+		B10022 /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
 		P10001 /* Yokoki.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Yokoki.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -96,6 +98,7 @@
 				B10016 /* NSScreen+Primary.swift */,
 				B10019 /* AppSettings.swift */,
 				B10021 /* SettingsWindowController.swift */,
+				B10022 /* main.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -235,6 +238,7 @@
 				A10017 /* AppSettings.swift in Sources */,
 				A10018 /* SettingsView.swift in Sources */,
 				A10019 /* SettingsWindowController.swift in Sources */,
+				A10020 /* main.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

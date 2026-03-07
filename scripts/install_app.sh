@@ -9,6 +9,10 @@ INSTALL_PATH="$INSTALL_DIR/Yokoki.app"
 
 mkdir -p "$INSTALL_DIR"
 
+osascript -e 'tell application id "com.yokoki.app" to quit' >/dev/null 2>&1 || true
+pkill -x "Yokoki" >/dev/null 2>&1 || true
+sleep 1
+
 xcodebuild \
   -project "$ROOT_DIR/Yokoki.xcodeproj" \
   -scheme "Yokoki" \
@@ -17,6 +21,6 @@ xcodebuild \
   build
 
 rm -rf "$INSTALL_PATH"
-cp -R "$APP_PATH" "$INSTALL_PATH"
+ditto "$APP_PATH" "$INSTALL_PATH"
 
 echo "Installed: $INSTALL_PATH"
