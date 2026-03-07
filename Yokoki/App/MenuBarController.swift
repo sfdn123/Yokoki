@@ -1,15 +1,25 @@
 import AppKit
 
-final class MenuBarController {
+final class MenuBarController: NSObject, NSMenuItemValidation {
     private var statusItem: NSStatusItem
+    private let settings: AppSettings
     private let onShowShelf: () -> Void
+    private let onOpenSettings: () -> Void
     private let onQuit: () -> Void
 
-    init(onShowShelf: @escaping () -> Void, onQuit: @escaping () -> Void) {
+    init(
+        settings: AppSettings,
+        onShowShelf: @escaping () -> Void,
+        onOpenSettings: @escaping () -> Void,
+        onQuit: @escaping () -> Void
+    ) {
+        self.settings = settings
         self.onShowShelf = onShowShelf
+        self.onOpenSettings = onOpenSettings
         self.onQuit = onQuit
 
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        super.init()
 
         if let button = statusItem.button {
             button.title = "Yokoki"
@@ -26,6 +36,10 @@ final class MenuBarController {
         showItem.target = self
         menu.addItem(showItem)
 
+        let settingsItem = NSMenuItem(title: "Settings...", action: #selector(openSettingsAction), keyEquivalent: ",")
+        settingsItem.target = self
+        menu.addItem(settingsItem)
+
         menu.addItem(.separator())
 
         let quitItem = NSMenuItem(title: "Quit", action: #selector(quitAction), keyEquivalent: "q")
@@ -39,7 +53,19 @@ final class MenuBarController {
         onShowShelf()
     }
 
+    @objc private func openSettingsAction() {
+        onOpenSettings()
+    }
+
     @objc private func quitAction() {
         onQuit()
+    }
+
+    func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
+        if menuItem.action == #selector(showShelfAction) {
+            return settings.isDesktopShelfEnabled
+        }
+
+        return true
     }
 }

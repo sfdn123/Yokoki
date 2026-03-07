@@ -1,10 +1,23 @@
 import AppKit
 
-enum ShelfPanelEdge {
+enum ShelfPanelEdge: String, CaseIterable {
     case left
     case right
     case top
     case bottom
+
+    var settingsTitle: String {
+        switch self {
+        case .left:
+            return "Left"
+        case .right:
+            return "Right"
+        case .top:
+            return "Top"
+        case .bottom:
+            return "Bottom"
+        }
+    }
 
     var isVertical: Bool {
         switch self {
@@ -119,5 +132,67 @@ struct ShelfPanelLayout {
         case .bottom:
             return frame.offsetBy(dx: 0, dy: -frame.height)
         }
+    }
+
+    func reanchored(to newEdge: ShelfPanelEdge, in visibleFrame: NSRect) -> ShelfPanelLayout {
+        let current = clamped(to: visibleFrame)
+        guard current.edge != newEdge else { return current }
+
+        let progress = current.offsetProgress(in: visibleFrame)
+        var next = current
+        next.edge = newEdge
+
+        let minOffset = newEdge.isVertical ? visibleFrame.minY : visibleFrame.minX
+        let maxOffset = (newEdge.isVertical ? visibleFrame.maxY : visibleFrame.maxX) - next.span
+
+        if maxOffset <= minOffset {
+            next.offset = minOffset
+        } else {
+            next.offset = minOffset + ((maxOffset - minOffset) * progress)
+        }
+
+        return next.clamped(to: visibleFrame)
+    }
+
+    func triggerFrame(in visibleFrame: NSRect) -> NSRect {
+        let layout = clamped(to: visibleFrame)
+
+        switch layout.edge {
+        case .left:
+            return NSRect(
+                x: visibleFrame.minX,
+                y: layout.offset,
+                width: Constants.edgeTriggerZone,
+                height: layout.span
+            )
+        case .right:
+            return NSRect(
+                x: visibleFrame.maxX - Constants.edgeTriggerZone,
+                y: layout.offset,
+                width: Constants.edgeTriggerZone,
+                height: layout.span
+            )
+        case .top:
+            return NSRect(
+                x: layout.offset,
+                y: visibleFrame.maxY - Constants.edgeTriggerZone,
+                width: layout.span,
+                height: Constants.edgeTriggerZone
+            )
+        case .bottom:
+            return NSRect(
+                x: layout.offset,
+                y: visibleFrame.minY,
+                width: layout.span,
+                height: Constants.edgeTriggerZone
+            )
+        }
+    }
+
+    private func offsetProgress(in visibleFrame: NSRect) -> CGFloat {
+        let minOffset = edge.isVertical ? visibleFrame.minY : visibleFrame.minX
+        let maxOffset = (edge.isVertical ? visibleFrame.maxY : visibleFrame.maxX) - span
+        guard maxOffset > minOffset else { return 0.5 }
+        return min(max((offset - minOffset) / (maxOffset - minOffset), 0), 1)
     }
 }

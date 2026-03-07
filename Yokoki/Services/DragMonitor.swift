@@ -4,16 +4,19 @@ final class DragMonitor {
     private var dragMonitor: Any?
     private var mouseUpMonitor: Any?
     private var keyMonitor: Any?
+    private let triggerFrameProvider: () -> NSRect?
     private let onDragStart: () -> Void
     private let onDragEnd: () -> Void
     private let onShowShortcut: () -> Void
-    private var hasTriggeredInCurrentDrag = false
+    private var isTrackingFileDrag = false
 
     init(
+        triggerFrameProvider: @escaping () -> NSRect?,
         onDragStart: @escaping () -> Void,
         onDragEnd: @escaping () -> Void,
         onShowShortcut: @escaping () -> Void
     ) {
+        self.triggerFrameProvider = triggerFrameProvider
         self.onDragStart = onDragStart
         self.onDragEnd = onDragEnd
         self.onShowShortcut = onShowShortcut
@@ -51,17 +54,21 @@ final class DragMonitor {
 
     private func handleDrag(event: NSEvent) {
         guard event.type == .leftMouseDragged else { return }
-        guard !hasTriggeredInCurrentDrag else { return }
+        guard !isTrackingFileDrag else { return }
+        guard isSupportedFileDragInProgress() else { return }
 
-        hasTriggeredInCurrentDrag = true
-        print("[Yokoki] Drag started globally")
+        let mouseLocation = NSEvent.mouseLocation
+        guard let triggerFrame = currentTriggerFrame(), triggerFrame.contains(mouseLocation) else { return }
+
+        isTrackingFileDrag = true
+        print("[Yokoki] File drag entered shelf trigger zone")
         notifyOnMain { [weak self] in self?.onDragStart() }
     }
 
     private func handleDragEnded() {
-        guard hasTriggeredInCurrentDrag else { return }
+        guard isTrackingFileDrag else { return }
         resetCurrentDrag()
-        print("[Yokoki] Drag ended globally")
+        print("[Yokoki] File drag ended")
         notifyOnMain { [weak self] in self?.onDragEnd() }
     }
 
@@ -83,7 +90,22 @@ final class DragMonitor {
     }
 
     private func resetCurrentDrag() {
-        hasTriggeredInCurrentDrag = false
+        isTrackingFileDrag = false
+    }
+
+    private func currentTriggerFrame() -> NSRect? {
+        if Thread.isMainThread {
+            return triggerFrameProvider()
+        }
+
+        return DispatchQueue.main.sync {
+            triggerFrameProvider()
+        }
+    }
+
+    private func isSupportedFileDragInProgress() -> Bool {
+        let dragPasteboard = NSPasteboard(name: .drag)
+        return ExternalFileDrag.canRead(from: dragPasteboard)
     }
 
     private func notifyOnMain(_ action: @escaping () -> Void) {

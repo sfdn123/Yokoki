@@ -1,6 +1,7 @@
 import AppKit
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    let appSettings = AppSettings()
     private var menuBarController: MenuBarController?
     private(set) var shelfPanelController: ShelfPanelController?
     private var dragMonitor: DragMonitor?
@@ -9,25 +10,32 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         print("[Yokoki] applicationDidFinishLaunching")
 
-        shelfPanelController = ShelfPanelController(store: shelfStore)
+        shelfPanelController = ShelfPanelController(store: shelfStore, settings: appSettings)
         print("[Yokoki] Panel created: \(shelfPanelController != nil)")
 
         menuBarController = MenuBarController(
+            settings: appSettings,
             onShowShelf: { [weak self] in
                 print("[Yokoki] Menu: Show Shelf tapped")
                 self?.toggleShelf()
+            },
+            onOpenSettings: { [weak self] in
+                self?.openSettings()
             },
             onQuit: { NSApp.terminate(nil) }
         )
 
         dragMonitor = DragMonitor(
+            triggerFrameProvider: { [weak self] in
+                self?.shelfPanelController?.triggerFrame
+            },
             onDragStart: { [weak self] in
-                print("[Yokoki] Drag detected -> keep shelf open")
+                print("[Yokoki] File drag near shelf -> keep shelf open")
                 self?.shelfPanelController?.setExternalDragActive(true)
                 self?.showShelf()
             },
             onDragEnd: { [weak self] in
-                print("[Yokoki] Drag ended -> restore shelf auto-hide")
+                print("[Yokoki] File drag ended -> restore shelf auto-hide")
                 self?.shelfPanelController?.setExternalDragActive(false)
             },
             onShowShortcut: { [weak self] in
@@ -58,5 +66,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func hideShelf() {
         shelfPanelController?.hideShelf()
+    }
+
+    private func openSettings() {
+        NSApp.activate(ignoringOtherApps: true)
+        NSApp.sendAction(Selector(("showSettingsWindow:")), to: nil, from: nil)
     }
 }
