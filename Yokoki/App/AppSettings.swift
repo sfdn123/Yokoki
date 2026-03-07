@@ -4,6 +4,7 @@ import Combine
 final class AppSettings: ObservableObject {
     private enum Keys {
         static let desktopShelfEnabled = "desktopShelfEnabled"
+        static let panelOpacity = "panelOpacity"
         static let shelfEdge = "shelfEdge"
         static let shelfThickness = "shelfThickness"
         static let shelfSpan = "shelfSpan"
@@ -11,6 +12,18 @@ final class AppSettings: ObservableObject {
     }
 
     private let defaults: UserDefaults
+
+    @Published var panelOpacity: Double {
+        didSet {
+            let clampedOpacity = Self.clampedOpacity(panelOpacity)
+            guard clampedOpacity != oldValue else { return }
+            if panelOpacity != clampedOpacity {
+                panelOpacity = clampedOpacity
+                return
+            }
+            defaults.set(clampedOpacity, forKey: Keys.panelOpacity)
+        }
+    }
 
     @Published var isDesktopShelfEnabled: Bool {
         didSet {
@@ -28,6 +41,7 @@ final class AppSettings: ObservableObject {
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
+        self.panelOpacity = Self.clampedOpacity(defaults.object(forKey: Keys.panelOpacity) as? Double ?? 0.8)
         self.isDesktopShelfEnabled = defaults.object(forKey: Keys.desktopShelfEnabled) as? Bool ?? true
         self.preferredEdge = ShelfPanelEdge(rawValue: defaults.string(forKey: Keys.shelfEdge) ?? "") ?? .left
     }
@@ -63,5 +77,9 @@ final class AppSettings: ObservableObject {
         defaults.set(Double(layout.thickness), forKey: Keys.shelfThickness)
         defaults.set(Double(layout.span), forKey: Keys.shelfSpan)
         defaults.set(Double(layout.offset), forKey: Keys.shelfOffset)
+    }
+
+    private static func clampedOpacity(_ value: Double) -> Double {
+        min(max(value, 0.1), 1.0)
     }
 }

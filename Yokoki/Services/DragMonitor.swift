@@ -3,23 +3,19 @@ import AppKit
 final class DragMonitor {
     private var dragMonitor: Any?
     private var mouseUpMonitor: Any?
-    private var keyMonitor: Any?
     private let triggerFrameProvider: () -> NSRect?
     private let onDragStart: () -> Void
     private let onDragEnd: () -> Void
-    private let onShowShortcut: () -> Void
     private var isTrackingFileDrag = false
 
     init(
         triggerFrameProvider: @escaping () -> NSRect?,
         onDragStart: @escaping () -> Void,
-        onDragEnd: @escaping () -> Void,
-        onShowShortcut: @escaping () -> Void
+        onDragEnd: @escaping () -> Void
     ) {
         self.triggerFrameProvider = triggerFrameProvider
         self.onDragStart = onDragStart
         self.onDragEnd = onDragEnd
-        self.onShowShortcut = onShowShortcut
     }
 
     func start() {
@@ -35,27 +31,20 @@ final class DragMonitor {
             self?.handleDragEnded()
         }
         print("[Yokoki] Global mouse up monitor registered: \(mouseUpMonitor != nil)")
-
-        keyMonitor = NSEvent.addGlobalMonitorForEvents(matching: .keyDown) { [weak self] event in
-            self?.handleKeyDown(event)
-        }
-        print("[Yokoki] Global key monitor registered: \(keyMonitor != nil)")
     }
 
     func stop() {
         if let monitor = dragMonitor { NSEvent.removeMonitor(monitor) }
         if let monitor = mouseUpMonitor { NSEvent.removeMonitor(monitor) }
-        if let monitor = keyMonitor { NSEvent.removeMonitor(monitor) }
         dragMonitor = nil
         mouseUpMonitor = nil
-        keyMonitor = nil
         resetCurrentDrag()
     }
 
     private func handleDrag(event: NSEvent) {
         guard event.type == .leftMouseDragged else { return }
-        guard !isTrackingFileDrag else { return }
         guard isSupportedFileDragInProgress() else { return }
+        guard !isTrackingFileDrag else { return }
 
         let mouseLocation = NSEvent.mouseLocation
         guard let triggerFrame = currentTriggerFrame(), triggerFrame.contains(mouseLocation) else { return }
@@ -70,12 +59,6 @@ final class DragMonitor {
         resetCurrentDrag()
         print("[Yokoki] File drag ended")
         notifyOnMain { [weak self] in self?.onDragEnd() }
-    }
-
-    private func handleKeyDown(_ event: NSEvent) {
-        guard event.charactersIgnoringModifiers?.lowercased() == "a" else { return }
-        print("[Yokoki] A key detected globally")
-        notifyOnMain { [weak self] in self?.onShowShortcut() }
     }
 
     @discardableResult

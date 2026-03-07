@@ -94,6 +94,7 @@ final class ShelfPanelController {
         panel.isMovable = false
         panel.isMovableByWindowBackground = false
         panel.animationBehavior = .utilityWindow
+        panel.alphaValue = CGFloat(settings.panelOpacity)
 
         self.panel = panel
         installContentViews(in: panel)
@@ -233,6 +234,14 @@ final class ShelfPanelController {
     }
 
     private func bindSettings() {
+        settings.$panelOpacity
+            .removeDuplicates()
+            .receive(on: RunLoop.main)
+            .sink { [weak self] opacity in
+                self?.applyPanelOpacity(opacity)
+            }
+            .store(in: &cancellables)
+
         settings.$preferredEdge
             .dropFirst()
             .removeDuplicates()
@@ -477,6 +486,10 @@ final class ShelfPanelController {
 
     private func refreshTintColor() {
         tintView?.layer?.backgroundColor = tintColor.cgColor
+    }
+
+    private func applyPanelOpacity(_ opacity: Double) {
+        panel?.alphaValue = CGFloat(opacity)
     }
 
     private func applyPreferredEdge(_ edge: ShelfPanelEdge) {

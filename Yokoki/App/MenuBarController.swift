@@ -4,17 +4,20 @@ final class MenuBarController: NSObject, NSMenuItemValidation {
     private var statusItem: NSStatusItem
     private let settings: AppSettings
     private let onShowShelf: () -> Void
+    private let onAddFiles: () -> Void
     private let onOpenSettings: () -> Void
     private let onQuit: () -> Void
 
     init(
         settings: AppSettings,
         onShowShelf: @escaping () -> Void,
+        onAddFiles: @escaping () -> Void,
         onOpenSettings: @escaping () -> Void,
         onQuit: @escaping () -> Void
     ) {
         self.settings = settings
         self.onShowShelf = onShowShelf
+        self.onAddFiles = onAddFiles
         self.onOpenSettings = onOpenSettings
         self.onQuit = onQuit
 
@@ -36,6 +39,10 @@ final class MenuBarController: NSObject, NSMenuItemValidation {
         showItem.target = self
         menu.addItem(showItem)
 
+        let addFilesItem = NSMenuItem(title: "Add Files...", action: #selector(addFilesAction), keyEquivalent: "")
+        addFilesItem.target = self
+        menu.addItem(addFilesItem)
+
         let settingsItem = NSMenuItem(title: "Settings...", action: #selector(openSettingsAction), keyEquivalent: ",")
         settingsItem.target = self
         menu.addItem(settingsItem)
@@ -53,6 +60,10 @@ final class MenuBarController: NSObject, NSMenuItemValidation {
         onShowShelf()
     }
 
+    @objc private func addFilesAction() {
+        onAddFiles()
+    }
+
     @objc private func openSettingsAction() {
         onOpenSettings()
     }
@@ -62,7 +73,7 @@ final class MenuBarController: NSObject, NSMenuItemValidation {
     }
 
     func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
-        if menuItem.action == #selector(showShelfAction) {
+        if menuItem.action == #selector(showShelfAction) || menuItem.action == #selector(addFilesAction) {
             return settings.isDesktopShelfEnabled
         }
 

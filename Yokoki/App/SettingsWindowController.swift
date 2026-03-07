@@ -2,6 +2,8 @@ import AppKit
 import SwiftUI
 
 final class SettingsWindowController: NSWindowController, NSWindowDelegate {
+    private static let defaultContentSize = NSSize(width: 420, height: 290)
+
     init(settings: AppSettings) {
         let hostingController = NSHostingController(rootView: SettingsView(settings: settings))
         let window = NSWindow(contentViewController: hostingController)
@@ -9,7 +11,8 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
         window.styleMask = [.titled, .closable, .miniaturizable]
         window.isReleasedWhenClosed = false
         window.level = .floating
-        window.setContentSize(NSSize(width: 340, height: 210))
+        window.contentMinSize = Self.defaultContentSize
+        window.setContentSize(Self.defaultContentSize)
         window.center()
 
         super.init(window: window)
