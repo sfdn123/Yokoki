@@ -6,7 +6,7 @@ struct YokokiApp: App {
 
     var body: some Scene {
         Settings {
-            EmptyView()
+            SettingsView(settings: appDelegate.appSettings)
         }
     }
 }

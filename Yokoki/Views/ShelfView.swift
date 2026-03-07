@@ -4,6 +4,7 @@ struct ShelfView: View {
     @ObservedObject var store: ShelfStore
     let edge: ShelfPanelEdge
     let contentSize: CGSize
+    let onExternalDragStateChanged: (Bool) -> Void
 
     var body: some View {
         Group {
@@ -14,7 +15,12 @@ struct ShelfView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(ShelfDropZoneRepresentable(store: store))
+        .background(
+            ShelfDropZoneRepresentable(
+                store: store,
+                onDragStateChanged: onExternalDragStateChanged
+            )
+        )
     }
 
     private var verticalShelf: some View {

@@ -23,6 +23,8 @@
 		A10014 /* NSScreen+Primary.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10016; };
 		A10015 /* ShelfPanelLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10017; };
 		A10016 /* ShelfPanelHandleViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10018; };
+		A10017 /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10019; };
+		A10018 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10020; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -44,6 +46,8 @@
 		B10016 /* NSScreen+Primary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "NSScreen+Primary.swift"; sourceTree = "<group>"; };
 		B10017 /* ShelfPanelLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShelfPanelLayout.swift; sourceTree = "<group>"; };
 		B10018 /* ShelfPanelHandleViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShelfPanelHandleViews.swift; sourceTree = "<group>"; };
+		B10019 /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
+		B10020 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		P10001 /* Yokoki.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Yokoki.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -88,6 +92,7 @@
 				B10002 /* AppDelegate.swift */,
 				B10003 /* MenuBarController.swift */,
 				B10016 /* NSScreen+Primary.swift */,
+				B10019 /* AppSettings.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -110,6 +115,7 @@
 				B10008 /* ShelfItemView.swift */,
 				B10009 /* ShelfDropZone.swift */,
 				B10018 /* ShelfPanelHandleViews.swift */,
+				B10020 /* SettingsView.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -223,6 +229,8 @@
 				A10014 /* NSScreen+Primary.swift in Sources */,
 				A10015 /* ShelfPanelLayout.swift in Sources */,
 				A10016 /* ShelfPanelHandleViews.swift in Sources */,
+				A10017 /* AppSettings.swift in Sources */,
+				A10018 /* SettingsView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

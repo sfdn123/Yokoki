@@ -11,6 +11,7 @@ final class ShelfPanelController {
 
     private var panel: NSPanel?
     private let store: ShelfStore
+    private let settings: AppSettings
     private var autoHideTimer: Timer?
     private var cancellables = Set<AnyCancellable>()
     private var isExternalDragActive = false
@@ -34,18 +35,26 @@ final class ShelfPanelController {
         layout?.edge ?? .left
     }
 
+    var triggerFrame: NSRect? {
+        guard let visibleFrame = primaryVisibleFrame else { return nil }
+        guard settings.isDesktopShelfEnabled else { return nil }
+        return resolvedLayout(in: visibleFrame).triggerFrame(in: visibleFrame)
+    }
+
     private var primaryVisibleFrame: NSRect? {
         NSScreen.primaryVisibleFrame
     }
 
     private var canAutoHide: Bool {
-        isVisible && !isExternalDragActive && store.items.isEmpty
+        settings.isDesktopShelfEnabled && isVisible && !isExternalDragActive && store.items.isEmpty
     }
 
-    init(store: ShelfStore) {
+    init(store: ShelfStore, settings: AppSettings) {
         self.store = store
-        bindStore()
+        self.settings = settings
         setupPanel()
+        bindStore()
+        bindSettings()
     }
 
     private func bindStore() {
@@ -66,7 +75,7 @@ final class ShelfPanelController {
             return
         }
 
-        let initialLayout = ShelfPanelLayout.defaultLayout(in: visibleFrame)
+        let initialLayout = settings.restoredLayout(in: visibleFrame)
         layout = initialLayout
 
         let panel = NSPanel(
@@ -94,6 +103,7 @@ final class ShelfPanelController {
     }
 
     func showShelf() {
+        guard settings.isDesktopShelfEnabled else { return }
         guard let panel, let visibleFrame = primaryVisibleFrame else {
             print("[Yokoki] showShelf: panel=\(panel != nil), primaryScreen=\(primaryVisibleFrame != nil)")
             return
@@ -129,6 +139,7 @@ final class ShelfPanelController {
 
     func hideShelf() {
         guard let panel, let visibleFrame = primaryVisibleFrame else { return }
+        guard panel.isVisible else { return }
 
         cancelAutoHideTimer()
 
@@ -216,8 +227,29 @@ final class ShelfPanelController {
     private func applyLayout(_ nextLayout: ShelfPanelLayout, in visibleFrame: NSRect, display: Bool = true) {
         let resolved = nextLayout.clamped(to: visibleFrame)
         layout = resolved
+        settings.store(layout: resolved)
         panel?.setFrame(resolved.visibleFrame(in: visibleFrame), display: display)
         layoutContentViews()
+    }
+
+    private func bindSettings() {
+        settings.$preferredEdge
+            .dropFirst()
+            .removeDuplicates()
+            .receive(on: RunLoop.main)
+            .sink { [weak self] edge in
+                self?.applyPreferredEdge(edge)
+            }
+            .store(in: &cancellables)
+
+        settings.$isDesktopShelfEnabled
+            .dropFirst()
+            .removeDuplicates()
+            .receive(on: RunLoop.main)
+            .sink { [weak self] isEnabled in
+                self?.applyDesktopShelfEnabled(isEnabled)
+            }
+            .store(in: &cancellables)
     }
 
     private func layoutContentViews() {
@@ -236,7 +268,18 @@ final class ShelfPanelController {
     }
 
     private func makeShelfView(contentSize: CGSize) -> ShelfView {
-        ShelfView(store: store, edge: activeEdge, contentSize: contentSize)
+        ShelfView(
+            store: store,
+            edge: activeEdge,
+            contentSize: contentSize,
+            onExternalDragStateChanged: { [weak self] isActive in
+                guard let self else { return }
+                self.setExternalDragActive(isActive)
+                if isActive {
+                    self.showShelf()
+                }
+            }
+        )
     }
 
     private func panelFrames(in bounds: NSRect, edge: ShelfPanelEdge) -> PanelFrames {
@@ -434,5 +477,25 @@ final class ShelfPanelController {
 
     private func refreshTintColor() {
         tintView?.layer?.backgroundColor = tintColor.cgColor
+    }
+
+    private func applyPreferredEdge(_ edge: ShelfPanelEdge) {
+        guard let visibleFrame = primaryVisibleFrame else { return }
+        let currentLayout = resolvedLayout(in: visibleFrame)
+        guard currentLayout.edge != edge else { return }
+        let nextLayout = currentLayout.reanchored(to: edge, in: visibleFrame)
+        applyLayout(nextLayout, in: visibleFrame)
+    }
+
+    private func applyDesktopShelfEnabled(_ isEnabled: Bool) {
+        guard isEnabled else {
+            isExternalDragActive = false
+            hideShelf()
+            return
+        }
+
+        guard let visibleFrame = primaryVisibleFrame else { return }
+        let restoredLayout = settings.restoredLayout(in: visibleFrame)
+        applyLayout(restoredLayout, in: visibleFrame, display: false)
     }
 }
