@@ -8,6 +8,19 @@ struct SettingsView: View {
             Toggle("Show Shelf on Desktop", isOn: $settings.isDesktopShelfEnabled)
 
             VStack(alignment: .leading, spacing: 10) {
+                HStack {
+                    Text("Window Opacity")
+                        .font(.headline)
+                    Spacer()
+                    Text(opacityLabel)
+                        .foregroundStyle(.secondary)
+                }
+
+                Slider(value: $settings.panelOpacity, in: 0.1...1.0, step: 0.05)
+                    .disabled(!settings.isDesktopShelfEnabled)
+            }
+
+            VStack(alignment: .leading, spacing: 10) {
                 Text("Display Position")
                     .font(.headline)
 
@@ -30,6 +43,10 @@ struct SettingsView: View {
             Spacer(minLength: 0)
         }
         .padding(20)
-        .frame(minWidth: 420, minHeight: 250, alignment: .topLeading)
+        .frame(minWidth: 420, minHeight: 290, alignment: .topLeading)
+    }
+
+    private var opacityLabel: String {
+        "\(Int(settings.panelOpacity * 100))%"
     }
 }

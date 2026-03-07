@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 
 final class SettingsWindowController: NSWindowController, NSWindowDelegate {
-    private static let defaultContentSize = NSSize(width: 420, height: 250)
+    private static let defaultContentSize = NSSize(width: 420, height: 290)
 
     init(settings: AppSettings) {
         let hostingController = NSHostingController(rootView: SettingsView(settings: settings))
